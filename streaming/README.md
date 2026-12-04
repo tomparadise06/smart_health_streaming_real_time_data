@@ -1,0 +1,3 @@
+# streaming
+
+Consommateur, fenêtres, alertes.
