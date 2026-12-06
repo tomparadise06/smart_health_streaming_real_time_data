@@ -6,7 +6,7 @@ ESP32 · Raspberry Pi 4 · MQTT · Apache Kafka · Apache Airflow · Python
 
 | Durée | Équipe | Niveau |
 |---|---|---|
-| Rendu avant le 18 décembre 2026, soit environ 11 jours (le sujet initial prévoit 4 semaines) | 6 étudiants (le sujet prévoit 2 à 4) | M2 Data Management et IA |
+| Présentation le 18 décembre 2026 (dernière séance), soit environ 11 jours de travail (le sujet initial prévoit 4 semaines) | 6 étudiants (le sujet prévoit 2 à 4) | M2 Data Management et IA |
 
 ## Équipe
 
@@ -98,9 +98,9 @@ Chaque événement JSON contient au minimum :
 - [ ] **O6** — Comparaison Kafka sur Pi vs sur serveur (RAM, CPU, énergie, latence).
 - [ ] **O7** — Politique de rétention Kafka et rejeu contrôlé du flux historique avec vérification d’idempotence.
 
-## 7. Planning adapté : rendu avant le 18 décembre, 6 membres
+## 7. Planning adapté : présentation le 18 décembre, 6 membres
 
-> Le sujet prévoit 4 semaines et 2 à 4 étudiants ; ici, le rendu est avant le 18 décembre (J1 = lundi 7 décembre, dernier jour utile = jeudi 17) avec 6 membres. À faire confirmer par l’enseignant : attentes de rendu, notation individuelle, date de soutenance. Le travail est parallélisé : le contrat JSON (`schemas/`) est figé dès le 8 décembre car tout le monde en dépend. Les options O1–O7 ne sont abordées qu’une fois M1–M10 validées.
+> Le sujet prévoit 4 semaines et 2 à 4 étudiants ; ici, le projet est présenté le 18 décembre, à la dernière séance (J1 = lundi 7 décembre, dernier jour de travail = jeudi 17), avec 6 membres. Les cartes Raspberry Pi sont distribuées le lundi 7. À faire confirmer par l’enseignant : attentes de rendu (code, rapport) et notation individuelle. Le travail est parallélisé : le contrat JSON (`schemas/`) est figé dès le 8 décembre car tout le monde en dépend. Les options O1–O7 ne sont abordées qu’une fois M1–M10 validées.
 
 ### Répartition
 
@@ -119,17 +119,19 @@ Un responsable par bloc (il porte la livraison, pas forcément tout le code). Un
 
 | Date | Objectif | Détail | Cartes Trello |
 |---|---|---|---|
-| 7–8 déc. | Cadrage | Contrat JSON v1 figé, conventions Git, `.env.example`, générateur synthétique minimal pour débloquer tout le monde ; décision Kafka sur Pi ou hôte labo | — |
+| 7–8 déc. | Cadrage | Récupération des Raspberry Pi (7 déc.), contrat JSON v1 figé, conventions Git, `.env.example`, générateur synthétique minimal pour débloquer tout le monde ; décision Kafka sur Pi ou hôte labo | — |
 | 9–10 déc. | Chaque maillon en parallèle | ESP32/simulateur, Mosquitto, Kafka + pont, base de données | 2, 3, 4, 7 (10 déc.) |
 | 11–12 déc. | Streaming et intégration | Consommateur (validation, déduplication, fenêtres 60 s, topics clean/alerts) ; **jalon** : démo événement brut → clean/alerts → BDD | 5 (12 déc.) |
 | 13 déc. | Détection d’anomalies | Dataset étiqueté, z-score/IQR vs Isolation Forest, métriques et matrices de confusion | 6 (13 déc.) |
 | 14 déc. | Orchestration et visualisation | DAG Airflow quotidien (reprise, idempotence), dashboard branché sur la BDD | 8, 9 (14 déc.) |
 | 15 déc. | Mesures et sécurité | Essais ≥ 20 min : débit, latence p50/p95, pertes, doublons, reconnexion ; secrets, comptes, modèle de menace | 10, 11, 12 (15 déc.) |
 | 16 déc. | Intégration finale | Validation globale, gel du code, nettoyage du dépôt, captures de preuve | 13 (16 déc.) |
-| 17 déc. | Rapport et rendu | Rapport final (15–25 pages), démo ; **rendu avant le 18 déc.** | 14 (17 déc.) |
+| 17 déc. | Rapport et répétition | Rapport final (15–25 pages), répétition de la démo de 10 min | 14 (17 déc.) |
+| 18 déc. | **Présentation** | Démo de 10 min et soutenance de 10 min (dernière séance) | — |
 
 ### Risques à traiter tôt
 
+- **Raspberry Pi disponible le 7 déc. seulement, un seul pour 6** : développer d’abord en local (Mosquitto et Kafka KRaft via Docker) avec le contrat JSON et le générateur synthétique ; une seule personne (rôle 2) travaille sur le Pi et la configuration y est portée ensuite. Les cartes 3 et 4 (10 déc.) ne laissent que 3 jours sur le Pi.
 - **Délai très court** : 11 jours pour 10 tâches obligatoires. Les 11–13 déc. portent le streaming et le ML, qui dépendent des données du générateur synthétique : à produire dès le 8 déc.
 - **Kafka sur Pi** (RAM/ARM) : décider dès le 9 déc. ; sinon Kafka et Airflow sur une machine Linux de labo.
 - **Un seul ESP32 réel** : le simulateur est le mode par défaut, le réel est un bonus de démo.
