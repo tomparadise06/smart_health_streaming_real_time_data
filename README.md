@@ -8,6 +8,17 @@ ESP32 · Raspberry Pi 4 · MQTT · Apache Kafka · Apache Airflow · Python
 |---|---|---|
 | 2 semaines (le sujet initial prévoit 4 semaines) | 6 étudiants (le sujet prévoit 2 à 4) | M2 Data Management et IA |
 
+## Équipe
+
+- Farouk
+- Marouane
+- Soulaima
+- Tom
+- Zeineb
+- Ziad
+
+*(répartition des rôles à définir)*
+
 ## 1. Contexte et problématique
 
 Dans un établissement de santé fictif, des dispositifs connectés produisent en continu des mesures de fréquence cardiaque, de SpO2 et de température. L’objectif est de construire une chaîne de données robuste capable de collecter, historiser, contrôler et analyser ces événements avec un faible délai de traitement.
