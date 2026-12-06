@@ -6,7 +6,7 @@ ESP32 · Raspberry Pi 4 · MQTT · Apache Kafka · Apache Airflow · Python
 
 | Durée | Équipe | Niveau |
 |---|---|---|
-| 2 semaines (le sujet initial prévoit 4 semaines) | 6 étudiants (le sujet prévoit 2 à 4) | M2 Data Management et IA |
+| Rendu avant le 18 décembre 2026, soit environ 11 jours (le sujet initial prévoit 4 semaines) | 6 étudiants (le sujet prévoit 2 à 4) | M2 Data Management et IA |
 
 ## Équipe
 
@@ -98,9 +98,9 @@ Chaque événement JSON contient au minimum :
 - [ ] **O6** — Comparaison Kafka sur Pi vs sur serveur (RAM, CPU, énergie, latence).
 - [ ] **O7** — Politique de rétention Kafka et rejeu contrôlé du flux historique avec vérification d’idempotence.
 
-## 7. Planning adapté : 2 semaines, 6 membres
+## 7. Planning adapté : rendu avant le 18 décembre, 6 membres
 
-> Le sujet prévoit 4 semaines et 2 à 4 étudiants ; ici, 2 semaines et 6 membres (à  confirmer par l’enseignant, les attentes de rendu et de notation individuelle). Le travail est donc parallélisé : le contrat JSON (`schemas/`) est figé dès le jour 2 car tout le monde en dépend. Les options O1–O7 ne sont abordées qu’une fois M1–M10 validées.
+> Le sujet prévoit 4 semaines et 2 à 4 étudiants ; ici, le rendu est avant le 18 décembre (J1 = lundi 7 décembre, dernier jour utile = jeudi 17) avec 6 membres. À faire confirmer par l’enseignant : attentes de rendu, notation individuelle, date de soutenance. Le travail est parallélisé : le contrat JSON (`schemas/`) est figé dès le 8 décembre car tout le monde en dépend. Les options O1–O7 ne sont abordées qu’une fois M1–M10 validées.
 
 ### Répartition
 
@@ -115,24 +115,26 @@ Un responsable par bloc (il porte la livraison, pas forcément tout le code). Un
 | 5 | Orchestration et dashboard | M7, dashboard de M6 (DAG Airflow, courbes, fraîcheur, anomalies) | `airflow/dags/`, `dashboard/` |
 | 6 | Qualité, sécurité, rapport | M8, M9, M10, rapport L3 (tests, mesures de latence, menace, doc) | `tests/`, `docs/`, `schemas/` (avec le rôle 3) |
 
-### Calendrier
+### Calendrier (aligné sur les échéances du Trello)
 
-| Période | Objectif | Détail | Jalon |
+| Date | Objectif | Détail | Cartes Trello |
 |---|---|---|---|
-| J1–J2 | Cadrage | Contrat JSON v1 figé, conventions Git, `.env.example`, générateur synthétique minimal pour débloquer tout le monde ; décision Kafka sur Pi ou hôte labo | Schéma v1 |
-| J3–J5 | Chaque maillon en parallèle | ESP32/simulateur, Mosquitto + Kafka + pont, consommateur + BDD, dataset synthétique étiqueté (rôle 4 dès J3), squelette DAG et dashboard (avec données mockées) | Chaque bloc testable seul |
-| J6–J7 | Intégration bout en bout | ESP32 → MQTT → Kafka → consommateur → BDD → dashboard ; tests unitaires de base | **Jalon S1** : démo événement brut → clean/alerts → BDD |
-| J8–J10 | IA, orchestration, résilience | Comparaison des deux détecteurs, DAG quotidien avec reprise et idempotence, reprise après coupure, déduplication prouvée | Comparaison des modèles + DAG opérationnel |
-| J11–J12 | Mesures et sécurité | Essais ≥ 20 min : débit, latence p50/p95, pertes, doublons, reconnexion ; sécurité (secrets, comptes, menace) | Tableau de tests + matrices de confusion |
-| J13 | Gel et rédaction | Gel du code, rapport (15–25 pages), nettoyage du dépôt, captures de preuve | Rapport final |
-| J14 | Soutenance | Répétition, démo 10 min, soutenance 10 min | **Jalon S2** : livraison complète |
+| 7–8 déc. | Cadrage | Contrat JSON v1 figé, conventions Git, `.env.example`, générateur synthétique minimal pour débloquer tout le monde ; décision Kafka sur Pi ou hôte labo | — |
+| 9–10 déc. | Chaque maillon en parallèle | ESP32/simulateur, Mosquitto, Kafka + pont, base de données | 2, 3, 4, 7 (10 déc.) |
+| 11–12 déc. | Streaming et intégration | Consommateur (validation, déduplication, fenêtres 60 s, topics clean/alerts) ; **jalon** : démo événement brut → clean/alerts → BDD | 5 (12 déc.) |
+| 13 déc. | Détection d’anomalies | Dataset étiqueté, z-score/IQR vs Isolation Forest, métriques et matrices de confusion | 6 (13 déc.) |
+| 14 déc. | Orchestration et visualisation | DAG Airflow quotidien (reprise, idempotence), dashboard branché sur la BDD | 8, 9 (14 déc.) |
+| 15 déc. | Mesures et sécurité | Essais ≥ 20 min : débit, latence p50/p95, pertes, doublons, reconnexion ; secrets, comptes, modèle de menace | 10, 11, 12 (15 déc.) |
+| 16 déc. | Intégration finale | Validation globale, gel du code, nettoyage du dépôt, captures de preuve | 13 (16 déc.) |
+| 17 déc. | Rapport et rendu | Rapport final (15–25 pages), démo ; **rendu avant le 18 déc.** | 14 (17 déc.) |
 
 ### Risques à traiter tôt
 
-- **Kafka sur Pi** (RAM/ARM) : décider dès J3 ; sinon Kafka et Airflow sur une machine Linux de labo.
+- **Délai très court** : 11 jours pour 10 tâches obligatoires. Les 11–13 déc. portent le streaming et le ML, qui dépendent des données du générateur synthétique : à produire dès le 8 déc.
+- **Kafka sur Pi** (RAM/ARM) : décider dès le 9 déc. ; sinon Kafka et Airflow sur une machine Linux de labo.
 - **Un seul ESP32 réel** : le simulateur est le mode par défaut, le réel est un bonus de démo.
-- **Dépendances entre blocs** : le contrat JSON et un générateur synthétique évitent que les rôles 3, 4 et 5 attendent le matériel.
-- **Mesure de latence (M8)** : définir la méthode (horloges, `timestamp_utc` vs heure d’ingestion) dès S1, pas en dernière semaine.
+- **Mesure de latence (M8)** : définir la méthode (horloges, `timestamp_utc` vs heure d’ingestion) dès le 10 déc., pas la veille du rendu.
+- **Intégration tardive** : merger dans `main` tous les 1 à 2 jours plutôt que d’attendre le 16 déc.
 
 ## 8. Livrables
 
