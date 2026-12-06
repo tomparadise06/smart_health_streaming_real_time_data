@@ -6,7 +6,7 @@ ESP32 · Raspberry Pi 4 · MQTT · Apache Kafka · Apache Airflow · Python
 
 | Durée | Équipe | Niveau |
 |---|---|---|
-| 4 semaines | 2 à 4 étudiants | M2 Data Management et IA |
+| 2 semaines (le sujet initial prévoit 4 semaines) | 6 étudiants (le sujet prévoit 2 à 4) | M2 Data Management et IA |
 
 ## 1. Contexte et problématique
 
@@ -87,14 +87,41 @@ Chaque événement JSON contient au minimum :
 - [ ] **O6** — Comparaison Kafka sur Pi vs sur serveur (RAM, CPU, énergie, latence).
 - [ ] **O7** — Politique de rétention Kafka et rejeu contrôlé du flux historique avec vérification d’idempotence.
 
-## 7. Planning (4 semaines)
+## 7. Planning adapté : 2 semaines, 6 membres
 
-| Semaine | Objectif | Activités et critères | Jalon |
+> Le sujet prévoit 4 semaines et 2 à 4 étudiants ; ici, 2 semaines et 6 membres (à faire confirmer par l’enseignant, notamment les attentes de rendu et de notation individuelle). Le travail est donc parallélisé : le contrat JSON (`schemas/`) est figé dès le jour 2 car tout le monde en dépend. Les options O1–O7 ne sont abordées qu’une fois M1–M10 validées.
+
+### Répartition
+
+Un responsable par bloc (il porte la livraison, pas forcément tout le code). Un dossier = un propriétaire, pour limiter les conflits Git.
+
+| # | Rôle | Tâches | Dossiers |
 |---|---|---|---|
-| S1 | Acquisition et transport | ESP32/simulateur, Wi-Fi/MQTT, Mosquitto sur Pi, contrat JSON, pont Kafka, essais de bout en bout | Démo événement brut dans Kafka ; schéma v1 |
-| S2 | Traitement temps réel | Consommateur continu, validation, déduplication, fenêtres 60 s, topics clean/alerts, stockage, premières courbes | Démo live + tests unitaires |
-| S3 | IA et orchestration | Anomalies étiquetées, deux détecteurs, métriques, DAG Airflow quotidien, rapport qualité, tests de reprise | Comparaison des modèles + DAG opérationnel |
-| S4 | Robustesse et soutenance | Tests de charge et de coupure, latence, sécurité, nettoyage du dépôt, rapport final, démo | Livraison complète et soutenance |
+| 1 | Acquisition | M1 (ESP32 + simulateur, 2 dispositifs logiques) | `esp32/` |
+| 2 | Infra et transport | M2, M3 (Mosquitto, Kafka KRaft, pont MQTT→Kafka, reprise) | `mqtt-bridge/`, `infra/` |
+| 3 | Streaming et stockage | M4, stockage de M6 (validation, dédup, fenêtres 60 s, BDD) | `streaming/` |
+| 4 | Machine learning | M5 (jeu étiqueté, z-score/IQR vs Isolation Forest, métriques) | `ml/` |
+| 5 | Orchestration et dashboard | M7, dashboard de M6 (DAG Airflow, courbes, fraîcheur, anomalies) | `airflow/dags/`, `dashboard/` |
+| 6 | Qualité, sécurité, rapport | M8, M9, M10, rapport L3 (tests, mesures de latence, menace, doc) | `tests/`, `docs/`, `schemas/` (avec le rôle 3) |
+
+### Calendrier
+
+| Période | Objectif | Détail | Jalon |
+|---|---|---|---|
+| J1–J2 | Cadrage | Contrat JSON v1 figé, conventions Git, `.env.example`, générateur synthétique minimal pour débloquer tout le monde ; décision Kafka sur Pi ou hôte labo | Schéma v1 |
+| J3–J5 | Chaque maillon en parallèle | ESP32/simulateur, Mosquitto + Kafka + pont, consommateur + BDD, dataset synthétique étiqueté (rôle 4 dès J3), squelette DAG et dashboard (avec données mockées) | Chaque bloc testable seul |
+| J6–J7 | Intégration bout en bout | ESP32 → MQTT → Kafka → consommateur → BDD → dashboard ; tests unitaires de base | **Jalon S1** : démo événement brut → clean/alerts → BDD |
+| J8–J10 | IA, orchestration, résilience | Comparaison des deux détecteurs, DAG quotidien avec reprise et idempotence, reprise après coupure, déduplication prouvée | Comparaison des modèles + DAG opérationnel |
+| J11–J12 | Mesures et sécurité | Essais ≥ 20 min : débit, latence p50/p95, pertes, doublons, reconnexion ; sécurité (secrets, comptes, menace) | Tableau de tests + matrices de confusion |
+| J13 | Gel et rédaction | Gel du code, rapport (15–25 pages), nettoyage du dépôt, captures de preuve | Rapport final |
+| J14 | Soutenance | Répétition, démo 10 min, soutenance 10 min | **Jalon S2** : livraison complète |
+
+### Risques à traiter tôt
+
+- **Kafka sur Pi** (RAM/ARM) : décider dès J3 ; sinon Kafka et Airflow sur une machine Linux de labo.
+- **Un seul ESP32 réel** : le simulateur est le mode par défaut, le réel est un bonus de démo.
+- **Dépendances entre blocs** : le contrat JSON et un générateur synthétique évitent que les rôles 3, 4 et 5 attendent le matériel.
+- **Mesure de latence (M8)** : définir la méthode (horloges, `timestamp_utc` vs heure d’ingestion) dès S1, pas en dernière semaine.
 
 ## 8. Livrables
 
