@@ -89,7 +89,7 @@ Chaque événement JSON contient au minimum :
 
 ## 7. Planning adapté : 2 semaines, 6 membres
 
-> Le sujet prévoit 4 semaines et 2 à 4 étudiants ; ici, 2 semaines et 6 membres (à faire confirmer par l’enseignant, notamment les attentes de rendu et de notation individuelle). Le travail est donc parallélisé : le contrat JSON (`schemas/`) est figé dès le jour 2 car tout le monde en dépend. Les options O1–O7 ne sont abordées qu’une fois M1–M10 validées.
+> Le sujet prévoit 4 semaines et 2 à 4 étudiants ; ici, 2 semaines et 6 membres (à  confirmer par l’enseignant, les attentes de rendu et de notation individuelle). Le travail est donc parallélisé : le contrat JSON (`schemas/`) est figé dès le jour 2 car tout le monde en dépend. Les options O1–O7 ne sont abordées qu’une fois M1–M10 validées.
 
 ### Répartition
 
