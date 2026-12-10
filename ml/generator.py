@@ -60,7 +60,7 @@ def _check_rate(name: str, value: float) -> None:
         raise ValueError(f"{name} doit être entre 0 et 1 (reçu {value})")
 
 
-def _iso_utc(moment: datetime) -> str:
+def iso_utc(moment: datetime) -> str:
     return moment.strftime("%Y-%m-%dT%H:%M:%S.") + f"{moment.microsecond // 1000:03d}Z"
 
 
@@ -154,7 +154,7 @@ def generate(
                 "event_id": str(uuid.UUID(int=rng.getrandbits(128), version=4)),
                 "device_id": device_id,
                 "seq": k,
-                "timestamp_utc": _iso_utc(moment),
+                "timestamp_utc": iso_utc(moment),
                 **{
                     name: None if values[name] is None else round(values[name], ROUNDING[name])
                     for name in MEASURES
