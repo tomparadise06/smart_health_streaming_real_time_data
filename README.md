@@ -57,6 +57,16 @@ En parallèle : Airflow → DAG quotidien (qualité, agrégation, rapport, modè
 
 **Important :** Airflow ne remplace pas un consommateur Kafka permanent ; il orchestre des traitements finis et planifiés.
 
+### Où tourne chaque élément
+
+| Appareil | Ce qui tourne dessus |
+|---|---|
+| 3 × ESP32 | Génération simulée et envoi (`esp32-01`, `esp32-02`, `esp32-03`) ; même firmware, seul `secrets.h` change |
+| Raspberry Pi 4 | Mosquitto (obligatoire) ; éventuellement le pont MQTT → Kafka |
+| PC (ou machine Linux du labo) | Kafka, consommateur Python, TimescaleDB, dashboard, Airflow |
+
+D’après le document « Flux de données », Kafka tourne sur le PC et le Pi ne porte que Mosquitto (et éventuellement le pont). Le sujet impose Mosquitto sur le Pi ; Kafka sur le Pi n’est qu’un objectif si la RAM le permet. Ce choix est à justifier et à mesurer dans le rapport.
+
 ## 4. Contrat de données
 
 Chaque événement JSON contient au minimum :
@@ -66,12 +76,14 @@ Chaque événement JSON contient au minimum :
 | `schema_version` | chaîne | `1.0` |
 | `event_id` | UUID | déduplication |
 | `device_id` | chaîne pseudonyme | `esp32-01` |
+| `seq` | entier | numéro de séquence par dispositif (détection des pertes et du désordre) |
 | `timestamp_utc` | ISO 8601 | horodatage d’acquisition |
 | `heart_rate_bpm` | nombre ou null | pulsations/min |
 | `spo2_pct` | nombre ou null | pourcentage |
 | `temperature_c` | nombre ou null | degré Celsius |
 | `source` | chaîne | `synthetic` ou `demo` |
 | `quality_flag` | chaîne | `ok`, `missing`, `suspect` |
+| `label_anomaly` | chaîne ou null | vérité terrain des anomalies injectées (ex. `tachycardia_spike`) ; sert uniquement à évaluer les détecteurs (M5) |
 
 À définir : règles de validation (types, plage physique plausible, valeurs manquantes, séquence, dérive d’horloge). Les doublons dus à MQTT QoS 1 sont éliminés par `event_id`. L’heure d’événement et l’heure d’ingestion sont conservées séparément.
 
@@ -82,7 +94,7 @@ Chaque événement JSON contient au minimum :
 - [ ] **M3 — Transport Kafka** : broker KRaft (Pi si faisable, sinon hôte dédié), pont MQTT→Kafka, topics `health.raw` / `health.clean` / `health.alerts`, démonstration de reprise après interruption et de déduplication applicative.
 - [ ] **M4 — Traitement continu** : consommateur Python (confluent-kafka ou équivalent) : validation, gestion des valeurs absentes, moyenne glissante 60 s par dispositif, publication d’événements nettoyés et d’alertes techniques.
 - [ ] **M5 — Détection d’anomalies** : méthode simple (z-score glissant ou IQR) vs méthode IA (ex. Isolation Forest) sur anomalies synthétiques étiquetées ; précision, rappel, F1, faux positifs, limites.
-- [ ] **M6 — Stockage et visualisation** : PostgreSQL, TimescaleDB ou SQLite (justifié) ; dashboard avec courbes temporelles, indicateurs de fraîcheur et liste d’anomalies.
+- [ ] **M6 — Stockage et visualisation** : TimescaleDB (extension PostgreSQL), choix retenu d’après le document « Flux de données » (le sujet autorise aussi PostgreSQL ou SQLite, à justifier) ; dashboard avec courbes temporelles, indicateurs de fraîcheur et liste d’anomalies.
 - [ ] **M7 — Airflow** : DAG quotidien à tâches finies (extraction d’un intervalle achevé, contrôle qualité, agrégation, évaluation du modèle, rapport) ; test de reprise après échec et d’idempotence.
 - [ ] **M8 — Validation expérimentale** : essais de charge et de panne sur au moins 20 min ; débit, latence événement→alerte (médiane et p95), pertes apparentes, doublons, comportement après reconnexion ; méthode de mesure présentée.
 - [ ] **M9 — Sécurité et gouvernance** : segmentation réseau, secrets hors Git, comptes de service, minimisation des données, conservation limitée, modèle de menace simplifié. Aucune donnée personnelle réelle.
@@ -119,7 +131,7 @@ Un responsable par bloc (il porte la livraison, pas forcément tout le code). Un
 
 | Date | Objectif | Détail | Cartes Trello |
 |---|---|---|---|
-| 7–8 déc. | Cadrage | Récupération des Raspberry Pi (7 déc.), contrat JSON v1 figé, conventions Git, `.env.example`, générateur synthétique minimal pour débloquer tout le monde ; décision Kafka sur Pi ou hôte labo | — |
+| 7–8 déc. | Cadrage | Récupération des Raspberry Pi (7 déc.), contrat JSON v1 figé, conventions Git, `.env.example`, générateur synthétique minimal pour débloquer tout le monde ; Kafka sur le PC (voir « Où tourne chaque élément ») | — |
 | 9–10 déc. | Chaque maillon en parallèle | ESP32/simulateur, Mosquitto, Kafka + pont, base de données | 2, 3, 4, 7 (10 déc.) |
 | 11–12 déc. | Streaming et intégration | Consommateur (validation, déduplication, fenêtres 60 s, topics clean/alerts) ; **jalon** : démo événement brut → clean/alerts → BDD | 5 (12 déc.) |
 | 13 déc. | Détection d’anomalies | Dataset étiqueté, z-score/IQR vs Isolation Forest, métriques et matrices de confusion | 6 (13 déc.) |
@@ -131,11 +143,11 @@ Un responsable par bloc (il porte la livraison, pas forcément tout le code). Un
 
 ### Risques à traiter tôt
 
-- **Raspberry Pi disponible le 7 déc. seulement, un seul pour 6** : développer d’abord en local (Mosquitto et Kafka KRaft via Docker) avec le contrat JSON et le générateur synthétique ; une seule personne (rôle 2) travaille sur le Pi et la configuration y est portée ensuite. Les cartes 3 et 4 (10 déc.) ne laissent que 3 jours sur le Pi.
+- **Raspberry Pi disponible le 7 déc. seulement, un seul pour 6** : développer d’abord en local (Mosquitto et Kafka KRaft via Docker) avec le contrat JSON et le générateur synthétique ; une seule personne (rôle 2) travaille sur le Pi et la configuration y est portée ensuite. La carte 3 (Mosquitto, 10 déc.) ne laisse que 3 jours sur le Pi.
 - **Délai très court** : 11 jours pour 10 tâches obligatoires. Les 11–13 déc. portent le streaming et le ML, qui dépendent des données du générateur synthétique : à produire dès le 8 déc.
-- **Kafka sur Pi** (RAM/ARM) : décider dès le 9 déc. ; sinon Kafka et Airflow sur une machine Linux de labo.
-- **Un seul ESP32 réel** : le simulateur est le mode par défaut, le réel est un bonus de démo.
-- **Mesure de latence (M8)** : définir la méthode (horloges, `timestamp_utc` vs heure d’ingestion) dès le 10 déc., pas la veille du rendu.
+- **Kafka sur PC** : Kafka, le consommateur, TimescaleDB, le dashboard et Airflow tournent sur un PC ; le Pi ne porte que Mosquitto (et éventuellement le pont). À justifier dans le rapport (RAM/ARM du Pi) et à mesurer (option O6).
+- **Matériel ESP32** : le plan prévoit 3 ESP32 (`esp32-01` à `esp32-03`) qui génèrent des valeurs simulées. À confirmer : combien de cartes sont réellement disponibles (le sujet accepte un dispositif réel + un simulé).
+- **Mesure de latence (M8)** : la latence va de la mesure sur l’ESP32 à l’alerte, donc synchroniser les horloges (NTP sur l’ESP32) et définir la méthode (`timestamp_utc` vs heure d’ingestion) dès le 10 déc., pas la veille de la présentation.
 - **Intégration tardive** : merger dans `main` tous les 1 à 2 jours plutôt que d’attendre le 16 déc.
 
 ## 8. Livrables
