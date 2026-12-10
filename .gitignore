@@ -1,0 +1,17 @@
+# Environnement Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Secrets : ne jamais commiter
+.env
+secrets.h
+
+# Données locales et bases
+*.db
+ml/data/*.jsonl
+
+# macOS / éditeurs
+.DS_Store
+.vscode/
