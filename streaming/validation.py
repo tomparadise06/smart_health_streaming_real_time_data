@@ -64,15 +64,19 @@ def _is_number(value) -> bool:
     return isinstance(value, (int, float)) and not isinstance(value, bool)
 
 
-def _parse_utc(value) -> bool:
-    """Vrai si `value` est un horodatage ISO 8601 avec fuseau (ex. ...Z)."""
+def parse_timestamp_utc(value) -> datetime | None:
+    """Convertit un horodatage ISO 8601 avec fuseau en datetime, sinon None.
+
+    Accepte le suffixe `Z` (ex. 2026-12-10T12:45:03.120Z). Un horodatage sans
+    fuseau est refusé : l'heure d'événement doit être sans ambiguïté.
+    """
     if not isinstance(value, str):
-        return False
+        return None
     try:
         parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
     except ValueError:
-        return False
-    return parsed.tzinfo is not None
+        return None
+    return parsed if parsed.tzinfo is not None else None
 
 
 def _contract_errors(message) -> list[str]:
@@ -102,7 +106,7 @@ def _contract_errors(message) -> list[str]:
     if not isinstance(seq, int) or isinstance(seq, bool) or seq < 0:
         errors.append(f"seq doit être un entier >= 0 : {seq!r}")
 
-    if not _parse_utc(message["timestamp_utc"]):
+    if parse_timestamp_utc(message["timestamp_utc"]) is None:
         errors.append(
             f"timestamp_utc doit être un ISO 8601 avec fuseau : {message['timestamp_utc']!r}"
         )

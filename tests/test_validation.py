@@ -172,3 +172,22 @@ def test_horodatage_avec_decalage_horaire_accepte():
 def test_toutes_les_erreurs_sont_remontees():
     result = validate(make(seq=-1, source="real"))
     assert len(result.reasons) == 2
+
+
+# --- parse_timestamp_utc (réutilisé par la fenêtre glissante) -----------------
+
+def test_parse_timestamp_utc_valide():
+    from datetime import timedelta
+
+    from streaming.validation import parse_timestamp_utc
+
+    parsed = parse_timestamp_utc("2026-12-10T12:45:03.120Z")
+    assert parsed.utcoffset() == timedelta(0)
+    assert parsed.microsecond == 120000
+
+
+@pytest.mark.parametrize("bad", ["2026-12-10T12:45:03", "n'importe quoi", None, 42])
+def test_parse_timestamp_utc_invalide(bad):
+    from streaming.validation import parse_timestamp_utc
+
+    assert parse_timestamp_utc(bad) is None
