@@ -11,6 +11,8 @@ secrets.h
 # Données locales et bases
 *.db
 ml/data/*.jsonl
+# jeu étiqueté de référence, versionné (graine 42, 3600 s) : se régénère avec `python -m ml.generator`
+!ml/data/synthetic_v1.jsonl
 
 # macOS / éditeurs
 .DS_Store
