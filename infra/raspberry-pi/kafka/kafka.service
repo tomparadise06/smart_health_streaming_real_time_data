@@ -1,0 +1,15 @@
+# /etc/systemd/system/kafka.service  –  Kafka KRaft sur Raspberry Pi (M3)
+[Unit]
+Description=Kafka KRaft (Smart Health)
+After=network-online.target
+
+[Service]
+User=admin
+Environment="KAFKA_HEAP_OPTS=-Xms256m -Xmx512m"
+ExecStart=/home/admin/kafka/bin/kafka-server-start.sh /home/admin/kafka/config/kraft/server.properties
+ExecStop=/home/admin/kafka/bin/kafka-server-stop.sh
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
