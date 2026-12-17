@@ -1,0 +1,30 @@
+{
+  "variables": [
+    "heart_rate_bpm_val",
+    "heart_rate_bpm_ecart",
+    "heart_rate_bpm_z",
+    "heart_rate_bpm_diff",
+    "spo2_pct_val",
+    "spo2_pct_ecart",
+    "spo2_pct_z",
+    "spo2_pct_diff",
+    "temperature_c_val",
+    "temperature_c_ecart",
+    "temperature_c_z",
+    "temperature_c_diff"
+  ],
+  "mesures": [
+    "heart_rate_bpm",
+    "spo2_pct",
+    "temperature_c"
+  ],
+  "fenetre": 30,
+  "min_std": {
+    "heart_rate_bpm": 1.0,
+    "spo2_pct": 0.3,
+    "temperature_c": 0.03
+  },
+  "seuil_zscore": 3,
+  "contamination": 0.2,
+  "version_sklearn": "1.10.0"
+}

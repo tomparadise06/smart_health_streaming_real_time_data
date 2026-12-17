@@ -1,0 +1,3 @@
+,precision,rappel,F1,faux_positifs,FP_pour_1000_normales
+z-score,0.821,0.334,0.475,56.0,20.231
+Isolation Forest,0.875,0.896,0.885,98.0,35.405
