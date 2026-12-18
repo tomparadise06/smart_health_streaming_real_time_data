@@ -1,0 +1,15 @@
+# M7 – Airflow en mode standalone (un seul conteneur) pour le DAG quotidien
+services:
+  airflow:
+    image: apache/airflow:3.3.1
+    command: standalone
+    ports:
+      - "8080:8080"
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__DEFAULT_TIMEZONE: "UTC"
+      AIRFLOW_CONN_HEALTH_PG: ${AIRFLOW_CONN_HEALTH_PG}
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./logs:/opt/airflow/logs
+      - ./rapports:/opt/airflow/rapports
