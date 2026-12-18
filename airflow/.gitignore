@@ -1,0 +1,4 @@
+.env
+logs/
+rapports/
+__pycache__/
